@@ -7,6 +7,74 @@
 :root{--green:#126b4b;--deep:#0c5038;--mint:#e9f5ef;--bg:#f4f7f5;--ink:#17251f;--muted:#6d7c74;--line:#dce7e0;--red:#c74444;--gold:#a66a0a}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif}button,input,select{font:inherit}button{cursor:pointer;border:0;border-radius:12px;padding:11px 16px;font-weight:700}.app{max-width:1050px;margin:auto;padding:16px}.top{background:linear-gradient(120deg,var(--deep),#16835b);color:#fff;padding:22px;border-radius:20px;margin-bottom:16px;display:flex;justify-content:space-between;align-items:center;gap:12px}.top h1{margin:0 0 5px;font-size:25px}.top p{margin:0;color:#d8eee3;font-size:14px}.tag{background:#ffffff20;border:1px solid #ffffff40;border-radius:30px;padding:7px 12px;font-size:12px;white-space:nowrap}.tabs{display:flex;gap:8px;overflow:auto;margin-bottom:15px}.tab{background:#e6eee9;color:var(--deep);white-space:nowrap}.tab.active{background:var(--green);color:white}.panel{background:#fff;border:1px solid var(--line);border-radius:18px;padding:18px;margin-bottom:14px;box-shadow:0 5px 18px #163d2810}.panel h2{margin:0 0 14px;font-size:19px}.muted{color:var(--muted);font-size:13px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.field{display:flex;flex-direction:column;gap:6px}.field label{font-weight:700;font-size:14px}.field input,.field select,.student-input{width:100%;border:1px solid var(--line);border-radius:11px;padding:12px;background:#fff;outline:none}.field input:focus,.field select:focus{border-color:var(--green);box-shadow:0 0 0 3px #126b4b18}.primary{background:var(--green);color:white}.secondary{background:var(--mint);color:var(--deep)}.danger{background:#fff0f0;color:var(--red)}.small{padding:7px 10px;font-size:13px}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.grade-table,.results{width:100%;border-collapse:collapse;margin-top:10px}.grade-table th,.grade-table td,.results th,.results td{padding:10px 8px;border-bottom:1px solid var(--line);text-align:center}.grade-table th,.results th{background:#f5f9f6;font-size:13px}.grade-table input{width:100%;min-width:80px;padding:9px;border:1px solid var(--line);border-radius:9px}.student-list{display:flex;flex-direction:column;gap:8px;margin-top:10px}.student-row{display:flex;gap:8px;align-items:center}.student-row input{flex:1}.student-card{border:1px solid var(--line);border-radius:15px;padding:14px;margin:12px 0}.student-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px}.student-head h3{margin:0}.question-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(115px,1fr));gap:8px}.qbox{border:1px solid var(--line);border-radius:11px;padding:9px;text-align:center}.qbox b{display:block;margin-bottom:7px;font-size:13px}.choice{padding:7px 9px;margin:2px;font-size:12px}.yes{background:#e3f5e9;color:#16713e}.no{background:#ffeded;color:#b33131}.unset{background:#edf0ee;color:#59665f}.chosen{outline:2px solid currentColor}.score{font-weight:800;color:var(--green)}.pill{display:inline-block;background:var(--mint);color:var(--deep);padding:5px 10px;border-radius:30px;font-size:13px;font-weight:700}.empty{text-align:center;padding:28px;color:var(--muted)}.hidden{display:none!important}.section-title{display:flex;justify-content:space-between;align-items:center;gap:10px}.session-item{display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px solid var(--line);padding:12px 0}.session-item:last-child{border:0}.notice{background:#fff8e8;border:1px solid #f1dfb6;color:#79550d;border-radius:12px;padding:11px;font-size:13px;margin-top:12px}.footer{text-align:center;color:var(--muted);font-size:12px;padding:10px}
 @media(max-width:600px){.app{padding:10px}.top{padding:17px}.top h1{font-size:21px}.grid{grid-template-columns:1fr}.panel{padding:14px}.grade-table{font-size:12px}.grade-table th,.grade-table td{padding:7px 4px}.student-head{align-items:flex-start;flex-direction:column}}
 @media print{body{background:#fff}.top,.tabs,.no-print,.footer{display:none!important}.app{max-width:none;padding:0}.panel{box-shadow:none;border:0;padding:0}.student-card{break-inside:avoid}.results th,.results td{border:1px solid #bbb}}
+/* تذكير الصلاة على النبي ﷺ */
+.prayer-reminder {
+  position: fixed;
+  z-index: 9999;
+  right: 50%;
+  bottom: 18px;
+  transform: translateX(50%);
+  width: min(560px, calc(100% - 24px));
+  padding: 18px;
+  background: linear-gradient(135deg, #0c5038, #16835b);
+  color: white;
+  border-radius: 20px;
+  border: 1px solid #ffffff35;
+  box-shadow: 0 12px 40px #082d1e55;
+  text-align: center;
+  animation: prayerIn .35s ease-out;
+}
+
+.prayer-reminder[hidden] {
+  display: none;
+}
+
+.prayer-kicker {
+  font-size: 13px;
+  color: #d8eee3;
+  margin-bottom: 10px;
+  font-weight: bold;
+}
+
+.prayer-verse {
+  font-family: serif;
+  font-size: clamp(17px, 4vw, 22px);
+  line-height: 1.9;
+  margin: 0 0 10px;
+}
+
+.prayer-reference {
+  font-size: 12px;
+  color: #d8eee3;
+  margin-bottom: 10px;
+}
+
+.prayer-salawat {
+  font-weight: 800;
+  color: #fff4cf;
+  font-size: 15px;
+}
+
+.prayer-close {
+  position: absolute;
+  top: 8px;
+  left: 9px;
+  padding: 4px 9px;
+  background: #ffffff20;
+  color: white;
+  font-size: 18px;
+}
+
+@keyframes prayerIn {
+  from {
+    opacity: 0;
+    transform: translate(50%, 12px);
+  }
+  to {
+    opacity: 1;
+    transform: translate(50%, 0);
+  }
+ }
 </style>
 <link rel="manifest" href="./manifest.json">
 <meta name="theme-color" content="#126b4b">
@@ -25,7 +93,31 @@
 <section id="evaluate" class="view hidden"><div class="panel"><div class="section-title"><div><h2 id="evalTitle">تقييم الطلاب</h2><div class="muted" id="evalMeta"></div></div><button class="secondary no-print" id="backSetup">الإعدادات</button></div><div id="studentEvaluations"></div><div class="actions no-print"><button class="primary" id="showResults">عرض النتائج النهائية</button><button class="secondary" id="saveSession">حفظ الجلسة</button></div></div></section>
 <section id="results" class="view hidden"><div class="panel"><div class="section-title"><div><h2>النتائج النهائية</h2><div class="muted" id="resultMeta"></div></div><span class="pill" id="resultCount"></span></div><div style="overflow-x:auto"><table class="results"><thead><tr><th>م</th><th>اسم الطالب</th><th>الصحيح</th><th>الدرجة</th><th>التقييم</th></tr></thead><tbody id="resultsRows"></tbody></table></div><div class="actions no-print"><button class="primary" id="exportCsv">تصدير Excel (CSV)</button><button class="secondary" id="printResults">طباعة / حفظ PDF</button><button class="secondary" id="editAnswers">العودة للإجابات</button></div></div></section>
 <section id="history" class="view hidden"><div class="panel"><h2>الجلسات المحفوظة</h2><div id="historyList" class="muted">لا توجد جلسات محفوظة.</div></div></section>
-<div class="footer">كل بياناتك محفوظة على هذا الجهاز فقط — لا يتم إرسال أي شيء إلى الإنترنت.</div>
+<aside id="prayerReminder" class="prayer-reminder"
+       role="status" aria-live="polite" hidden>
+
+  <button type="button" id="closePrayerReminder"
+          class="prayer-close" aria-label="إغلاق">×</button>
+
+  <div class="prayer-kicker">
+    ۞ تذكير بالصلاة على النبي ﷺ ۞
+  </div>
+
+  <p class="prayer-verse">
+    ﴿ إِنَّ اللَّهَ وَمَلَائِكَتَهُ يُصَلُّونَ عَلَى النَّبِيِّ ۚ
+    يَا أَيُّهَا الَّذِينَ آمَنُوا صَلُّوا عَلَيْهِ وَسَلِّمُوا تَسْلِيمًا ﴾
+  </p>
+
+  <div class="prayer-reference">
+    سورة الأحزاب — الآية ٥٦
+  </div>
+
+  <div class="prayer-salawat">
+    اللَّهُمَّ صَلِّ وَسَلِّمْ عَلَى نَبِيِّنَا مُحَمَّدٍ ﷺ
+  </div>
+
+</aside>
+ <div class="footer">كل بياناتك محفوظة على هذا الجهاز فقط — لا يتم إرسال أي شيء إلى الإنترنت.</div>
 </main>
 <script>
 const $=id=>document.getElementById(id);let students=[],session={name:'',count:3,grades:[],students:[]},templates=JSON.parse(localStorage.getItem('se_templates')||'[]'),history=JSON.parse(localStorage.getItem('se_history')||'[]');
@@ -53,6 +145,28 @@ $('saveTemplate').onclick=()=>{captureGrades();let name=prompt('اسم قالب 
 function renderTemplates(){$('templatesList').innerHTML=templates.length?templates.map((t,i)=>`<div class="session-item"><div><b>${esc(t.name)}</b><div class="muted">${t.count} أسئلة</div></div><div><button class="secondary small" data-use-template="${i}">استخدام</button> <button class="danger small" data-del-template="${i}">حذف</button></div></div>`).join(''):'لا توجد قوالب محفوظة بعد.';document.querySelectorAll('[data-use-template]').forEach(b=>b.onclick=()=>{let t=templates[+b.dataset.useTemplate];$('questionCount').value=t.count;session.grades=t.grades.map(x=>({...x}));renderGrades();t.grades.forEach(g=>{let x=document.querySelector(`[data-grade="${g.score}"]`);if(x)x.value=g.label});captureGrades();tab('setup')});document.querySelectorAll('[data-del-template]').forEach(b=>b.onclick=()=>{templates.splice(+b.dataset.delTemplate,1);localStorage.setItem('se_templates',JSON.stringify(templates));renderTemplates()})}
 function renderHistory(){$('historyList').innerHTML=history.length?history.map((h,i)=>`<div class="session-item"><div><b>${esc(h.name)}</b><div class="muted">${esc(h.savedAt||'')} · ${h.students.length} طالب · ${h.count} أسئلة</div></div><div><button class="secondary small" data-open-history="${i}">عرض</button> <button class="danger small" data-delete-history="${i}">حذف</button></div></div>`).join(''):'لا توجد جلسات محفوظة.';document.querySelectorAll('[data-open-history]').forEach(b=>b.onclick=()=>{let h=history[+b.dataset.openHistory];session={...h,students:h.students.map(s=>({...s,answers:[...s.answers]})),grades:h.grades.map(g=>({...g}))};renderEvaluation();renderResults();tab('results')});document.querySelectorAll('[data-delete-history]').forEach(b=>b.onclick=()=>{if(confirm('حذف هذه الجلسة؟')){history.splice(+b.dataset.deleteHistory,1);localStorage.setItem('se_history',JSON.stringify(history));renderHistory()}})}
 renderNames();renderTemplates();renderHistory();
+ // تذكير بالصلاة على النبي ﷺ كل خمس دقائق
+const prayerReminder = $("prayerReminder");
+
+$("closePrayerReminder").onclick = () => {
+  prayerReminder.hidden = true;
+  clearTimeout(window.prayerReminderHideTimer);
+};
+
+function showPrayerReminder() {
+  if (document.hidden) return;
+
+  prayerReminder.hidden = false;
+
+  clearTimeout(window.prayerReminderHideTimer);
+
+  window.prayerReminderHideTimer = setTimeout(() => {
+    prayerReminder.hidden = true;
+  }, 15000);
+}
+
+// أول تذكير بعد خمس دقائق، ثم يتكرر كل خمس دقائق
+setInterval(showPrayerReminder, 5 * 60 * 1000);
 </script>
  <script>
 if ("serviceWorker" in navigator) {

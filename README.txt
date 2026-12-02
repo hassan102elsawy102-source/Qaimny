@@ -1,12 +1,23 @@
 
-{
-  "name": "Qaimny",
-  "short_name": "Qaimny",
-  "description": "Student Evaluation App",
-  "start_url": "./",
-  "scope": "./",
-  "display": "standalone",
-  "orientation": "portrait",
-  "background_color": "#ffffff",
-  "theme_color": "#075c3c"
-}
+Qaimny - Student Evaluation App
+
+A Progressive Web Application (PWA).
+
+Features:
+- Installable on Android devices.
+- Responsive mobile interface.
+- Offline support through Service Worker.
+- Web App Manifest.
+
+Main file:
+index.html
+
+Configuration:
+manifest.json
+
+Service Worker:
+sw.js
+
+Icons:
+icons/icon-192.png
+icons/icon-512.png

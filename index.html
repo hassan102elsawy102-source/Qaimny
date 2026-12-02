@@ -10,7 +10,9 @@
 @media print{body{background:#fff}.top,.tabs,.no-print,.footer{display:none!important}.app{max-width:none;padding:0}.panel{box-shadow:none;border:0;padding:0}.student-card{break-inside:avoid}.results th,.results td{border:1px solid #bbb}}
 </style></head>
 <body><main class="app">
-<header class="top"><div><h1>تقييم الطلاب</h1><p>سجّل الإجابات واحصل على التقييم تلقائيًا</p></div><span class="tag">يعمل دون إنترنت</span></header>
+<header class="top"><button id="installBtn" class="secondary" hidden>
+  تثبيت تطبيق قائمني
+</button><div><h1>تقييم الطلاب</h1><p>سجّل الإجابات واحصل على التقييم تلقائيًا</p></div><span class="tag">يعمل دون إنترنت</span></header>
 <nav class="tabs no-print"><button class="tab active" data-tab="setup">جلسة جديدة</button><button class="tab" data-tab="evaluate">تقييم الطلاب</button><button class="tab" data-tab="results">النتائج</button><button class="tab" data-tab="history">الجلسات المحفوظة</button></nav>
 <section id="setup" class="view">
  <div class="panel"><h2>١. إعداد الجلسة</h2><div class="grid"><div class="field"><label>اسم الجلسة أو المادة</label><input id="sessionName" placeholder="مثال: فقه – اختبار الأسبوع"></div><div class="field"><label>عدد الأسئلة</label><select id="questionCount"></select></div></div><p class="muted">اكتب التقييم الذي يستحقه الطالب عند كل عدد من الإجابات الصحيحة.</p><div style="overflow-x:auto"><table class="grade-table"><thead><tr><th>الإجابات الصحيحة</th><th>التقييم</th></tr></thead><tbody id="gradeRows"></tbody></table></div><div class="actions"><button class="secondary" id="saveTemplate">حفظ قالب التقييم</button><button class="primary" id="toStudents">التالي: أسماء الطلاب</button></div><div class="notice">يمكنك تغيير أسماء التقييمات بحرية. مثال: ٠ = يحتاج متابعة، ١ = جيد، ٢ = جيد جدًا، ٣ = ممتاز.</div></div>
@@ -58,4 +60,24 @@ if ("serviceWorker" in navigator) {
 }
 </script>
 </body>
+ <script>
+let deferredPrompt;
+const installBtn = document.getElementById("installBtn");
+
+window.addEventListener("beforeinstallprompt", (event) => {
+  event.preventDefault();
+  deferredPrompt = event;
+  installBtn.hidden = false;
+});
+
+installBtn.addEventListener("click", async () => {
+  if (!deferredPrompt) return;
+
+  deferredPrompt.prompt();
+  await deferredPrompt.userChoice;
+
+  deferredPrompt = null;
+  installBtn.hidden = true;
+});
+ </script>
 </html>

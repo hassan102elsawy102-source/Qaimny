@@ -54,11 +54,28 @@ function renderTemplates(){$('templatesList').innerHTML=templates.length?templat
 function renderHistory(){$('historyList').innerHTML=history.length?history.map((h,i)=>`<div class="session-item"><div><b>${esc(h.name)}</b><div class="muted">${esc(h.savedAt||'')} · ${h.students.length} طالب · ${h.count} أسئلة</div></div><div><button class="secondary small" data-open-history="${i}">عرض</button> <button class="danger small" data-delete-history="${i}">حذف</button></div></div>`).join(''):'لا توجد جلسات محفوظة.';document.querySelectorAll('[data-open-history]').forEach(b=>b.onclick=()=>{let h=history[+b.dataset.openHistory];session={...h,students:h.students.map(s=>({...s,answers:[...s.answers]})),grades:h.grades.map(g=>({...g}))};renderEvaluation();renderResults();tab('results')});document.querySelectorAll('[data-delete-history]').forEach(b=>b.onclick=()=>{if(confirm('حذف هذه الجلسة؟')){history.splice(+b.dataset.deleteHistory,1);localStorage.setItem('se_history',JSON.stringify(history));renderHistory()}})}
 renderNames();renderTemplates();renderHistory();
 </script>
-<script>
+ <script>
 if ("serviceWorker" in navigator) {
-  window.addEventListener("load", () => {
-    navigator.serviceWorker.register("./sw.js").catch(console.error);
+  let refreshing = false;
+
+  navigator.serviceWorker.addEventListener("controllerchange", () => {
+    if (!refreshing) {
+      refreshing = true;
+      window.location.reload();
+    }
+  });
+
+  window.addEventListener("load", async () => {
+    try {
+      const registration = await navigator.serviceWorker.register("./sw.js", {
+        updateViaCache: "none"
+      });
+
+      await registration.update();
+    } catch (error) {
+      console.error("Service Worker update failed:", error);
+    }
   });
 }
-</script>
+ </script>
 </body></html>

@@ -1,12 +1,14 @@
-
 {
-  "name": "Qaimny",
-  "short_name": "Qaimny",
-  "description": "Student Evaluation App",
+  "id": "./",
+  "name": "قيمني - تقييم الطلاب",
+  "short_name": "قائمني",
+  "description": "تطبيق تقييم ومتابعة الطلاب",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#ffffff",
-  "theme_color": "#075c3c"
+  "background_color": "#f4f7f5",
+  "theme_color": "#126b4b",
+  "lang": "ar",
+  "dir": "rtl"
 }

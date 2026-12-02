@@ -1,23 +1,10 @@
+ارفع محتويات هذا المجلد كلها إلى جذر مستودع GitHub:
+- index.html
+- manifest.json
+- sw.js
+- مجلد icons
 
-Qaimny - Student Evaluation App
+ثم Settings > Pages > Deploy from a branch > main > /(root) > Save.
+بعد اكتمال النشر افتح رابط GitHub Pages في Chrome، واضغط ⋮ ثم Install app أو Add to Home screen.
 
-A Progressive Web Application (PWA).
-
-Features:
-- Installable on Android devices.
-- Responsive mobile interface.
-- Offline support through Service Worker.
-- Web App Manifest.
-
-Main file:
-index.html
-
-Configuration:
-manifest.json
-
-Service Worker:
-sw.js
-
-Icons:
-icons/icon-192.png
-icons/icon-512.png
+افتح الموقع أول مرة بالإنترنت لتخزين ملفاته. بعد ذلك يمكن تشغيله دون إنترنت.

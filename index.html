@@ -193,4 +193,236 @@ if ("serviceWorker" in navigator) {
   });
 }
  </script>
-</body></html>
+  
+<!-- Supabase Connection -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script>
+const db = window.supabase.createClient(
+  "https://lxjyssvhtisitmczwnfo.supabase.co",
+  "sb_publishable_B15hNpP7W7MB7XCUX4ZNxw_bZKOA04z"
+);
+
+// تحديث التخزين المحلي
+function updateLocalData() {
+  localStorage.setItem("se_history", JSON.stringify(history));
+  localStorage.setItem("se_templates", JSON.stringify(templates));
+}
+
+// تحميل البيانات المشتركة
+async function loadSharedData() {
+  try {
+    let [sessionsResult, templatesResult] = await Promise.all([
+      db.from("sessions").select("*"),
+      db.from("templates").select("*")
+    ]);
+
+    if (sessionsResult.error) throw sessionsResult.error;
+    if (templatesResult.error) throw templatesResult.error;
+
+    // نقل البيانات القديمة للسحابة عند خلو الجداول
+    if (!sessionsResult.data.length && history.length) {
+      for (const item of history) {
+        const { error } = await db.from("sessions")
+          .insert({ data: item });
+        if (error) throw error;
+      }
+    }
+
+    if (!templatesResult.data.length && templates.length) {
+      for (const item of templates) {
+        const { error } = await db.from("templates")
+          .insert({ data: item });
+        if (error) throw error;
+      }
+    }
+
+    // إعادة تحميل البيانات
+    const [s, t] = await Promise.all([
+      db.from("sessions").select("*"),
+      db.from("templates").select("*")
+    ]);
+
+    if (s.error) throw s.error;
+    if (t.error) throw t.error;
+
+    history = s.data.map(row => ({
+      ...row.data,
+      _remoteId: row.id
+    }));
+
+    templates = t.data.map(row => ({
+      ...row.data,
+      _remoteId: row.id
+    }));
+
+    updateLocalData();
+    renderHistory();
+    renderTemplates();
+
+    console.log("Shared data loaded successfully");
+
+  } catch (error) {
+    console.error("Supabase error:", error);
+    alert("حدث خطأ في تحميل البيانات: " + error.message);
+  }
+}
+
+// حفظ الجلسات على الإنترنت
+$("saveSession").onclick = async () => {
+  if (!session.students.length) {
+    alert("لا توجد جلسة لحفظها");
+    return;
+  }
+
+  const record = {
+    ...session,
+    id: Date.now(),
+    savedAt: new Date().toLocaleString("ar-EG")
+  };
+
+  const { data, error } = await db
+    .from("sessions")
+    .insert({ data: record })
+    .select()
+    .single();
+
+  if (error) {
+    alert("فشل حفظ الجلسة: " + error.message);
+    return;
+  }
+
+  history.unshift({
+    ...record,
+    _remoteId: data.id
+  });
+
+  updateLocalData();
+  renderHistory();
+
+  alert("تم حفظ الجلسة للجميع بنجاح");
+};
+
+// حفظ قوالب التقييم على الإنترنت
+$("saveTemplate").onclick = async () => {
+  captureGrades();
+
+  const name = prompt("اسم قالب التقييم؟");
+  if (!name) return;
+
+  const record = {
+    name,
+    count: session.count,
+    grades: session.grades
+  };
+
+  const { data, error } = await db
+    .from("templates")
+    .insert({ data: record })
+    .select()
+    .single();
+
+  if (error) {
+    alert("فشل حفظ القالب: " + error.message);
+    return;
+  }
+
+  templates.push({
+    ...record,
+    _remoteId: data.id
+  });
+
+  updateLocalData();
+  renderTemplates();
+
+  alert("تم حفظ القالب للجميع بنجاح");
+};
+
+// حذف الجلسات من قاعدة البيانات
+$("historyList").addEventListener("click", async e => {
+  const button = e.target.closest("[data-delete-history]");
+  if (!button) return;
+
+  e.stopImmediatePropagation();
+  e.preventDefault();
+
+  const index = +button.dataset.deleteHistory;
+  const item = history[index];
+
+  if (!confirm("حذف هذه الجلسة من عند الجميع؟")) return;
+
+  if (item._remoteId) {
+    const { error } = await db
+      .from("sessions")
+      .delete()
+      .eq("id", item._remoteId);
+
+    if (error) {
+      alert("تعذر الحذف: " + error.message);
+      return;
+    }
+  }
+
+  history.splice(index, 1);
+  updateLocalData();
+  renderHistory();
+}, true);
+
+// حذف القوالب من قاعدة البيانات
+$("templatesList").addEventListener("click", async e => {
+  const button = e.target.closest("[data-del-template]");
+  if (!button) return;
+
+  e.stopImmediatePropagation();
+  e.preventDefault();
+
+  const index = +button.dataset.delTemplate;
+  const item = templates[index];
+
+  if (!confirm("حذف هذا القالب من عند الجميع؟")) return;
+
+  if (item._remoteId) {
+    const { error } = await db
+      .from("templates")
+      .delete()
+      .eq("id", item._remoteId);
+
+    if (error) {
+      alert("تعذر الحذف: " + error.message);
+      return;
+    }
+  }
+
+  templates.splice(index, 1);
+  updateLocalData();
+  renderTemplates();
+});
+
+// المزامنة الفورية بين المستخدمين
+let refreshTimer;
+
+db.channel("shared-data")
+  .on(
+    "postgres_changes",
+    { event: "*", schema: "public", table: "sessions" },
+    () => {
+      clearTimeout(refreshTimer);
+      refreshTimer = setTimeout(loadSharedData, 500);
+    }
+  )
+  .on(
+    "postgres_changes",
+    { event: "*", schema: "public", table: "templates" },
+    () => {
+      clearTimeout(refreshTimer);
+      refreshTimer = setTimeout(loadSharedData, 500);
+    }
+  )
+  .subscribe();
+
+// بدء الاتصال
+loadSharedData();
+</script>
+  
+</body>
+</html>

@@ -17,7 +17,7 @@
   width: min(560px, calc(100% - 24px));
   padding: 18px;
   background: linear-gradient(135deg, #0c5038, #16835b);
-  color: white;
+  color: white
   border-radius: 20px;
   border: 1px solid #ffffff35;
   box-shadow: 0 12px 40px #082d1e55;
@@ -579,6 +579,8 @@ $("uploadLibrary").onclick = async () => {
 };
 
 // حذف الصور
+
+// حذف الصور بكلمة سر
 $("libraryGallery").addEventListener("click", async e => {
   const button = e.target.closest("[data-library-delete]");
   if (!button) return;
@@ -589,38 +591,39 @@ $("libraryGallery").addEventListener("click", async e => {
     return;
   }
 
-  const { data: item, error: readError } = await db
-    .from("library_items")
-    .select("*")
-    .eq("id", id)
-    .single();
+  const password = prompt("أدخل كلمة سر حذف الصور:");
+  if (!password) return;
 
-  if (readError) {
-    alert("تعذر العثور على الصورة: " + readError.message);
-    return;
+  button.disabled = true;
+  button.textContent = "جارٍ الحذف...";
+
+  try {
+    const { data, error } = await db.functions.invoke(
+      "delete-library-image",
+      {
+        body: { password, id }
+      }
+    );
+
+    if (error) {
+      throw new Error(error.message);
+    }
+
+    if (!data || !data.success) {
+      throw new Error(data?.error || "تعذر حذف الصورة");
+    }
+
+    alert("تم حذف الصورة بنجاح من المكتبة عند الجميع");
+    await renderLibrary();
+
+  } catch (error) {
+    console.error(error);
+    alert("فشل الحذف: " + error.message);
+    button.disabled = false;
+    button.textContent = "حذف";
   }
-
-  const { error: storageError } = await db.storage
-    .from(LIBRARY_BUCKET)
-    .remove([item.path]);
-
-  if (storageError) {
-    alert("تعذر حذف ملف الصورة: " + storageError.message);
-    return;
-  }
-
-  const { error: deleteError } = await db
-    .from("library_items")
-    .delete()
-    .eq("id", id);
-
-  if (deleteError) {
-    alert("تعذر حذف سجل الصورة: " + deleteError.message);
-    return;
-  }
-
-  await renderLibrary();
 });
+  
 
 // فتح المكتبة عند اختيار تبويبها
 document.querySelector('[data-tab="library"]')

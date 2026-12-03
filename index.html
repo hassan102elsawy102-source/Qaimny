@@ -84,7 +84,7 @@
 </head>
 <body><main class="app">
 <header class="top"><div><h1>قيّمني</h1><p>سجّل الإجابات واحصل على التقييم تلقائيًا</p></div><span class="tag">يعمل دون إنترنت</span></header>
-<nav class="tabs no-print"><button class="tab active" data-tab="setup">جلسة جديدة</button><button class="tab" data-tab="evaluate">تقييم الطلاب</button><button class="tab" data-tab="results">النتائج</button><button class="tab" data-tab="history">الجلسات المحفوظة</button></nav>
+<nav class="tabs no-print"><button class="tab active" data-tab="setup">جلسة جديدة</button><button class="tab" data-tab="evaluate">تقييم الطلاب</button><button class="tab" data-tab="results">النتائج</button><button class="tab" data-tab="history">الجلسات المحفوظة</button><button class="tab" data-tab="library">مكتبة الصور</button></nav>
 <section id="setup" class="view">
  <div class="panel"><h2>١. إعداد الجلسة</h2><div class="grid"><div class="field"><label>اسم الجلسة أو المادة</label><input id="sessionName" placeholder="مثال: فقه – اختبار الأسبوع"></div><div class="field"><label>عدد الأسئلة</label><select id="questionCount"></select></div></div><p class="muted">اكتب التقييم الذي يستحقه الطالب عند كل عدد من الإجابات الصحيحة.</p><div style="overflow-x:auto"><table class="grade-table"><thead><tr><th>الإجابات الصحيحة</th><th>التقييم</th></tr></thead><tbody id="gradeRows"></tbody></table></div><div class="actions"><button class="secondary" id="saveTemplate">حفظ قالب التقييم</button><button class="primary" id="toStudents">التالي: أسماء الطلاب</button></div><div class="notice">يمكنك تغيير أسماء التقييمات بحرية. مثال: ٠ = يحتاج متابعة، ١ = جيد، ٢ = جيد جدًا، ٣ = ممتاز.</div></div>
  <div class="panel"><h2>٢. أسماء الطلاب</h2><div class="field"><label>إضافة طالب</label><div class="student-row"><input id="newStudent" class="student-input" placeholder="اكتب اسم الطالب"><button class="primary" id="addStudent">إضافة</button></div></div><div id="studentNames" class="student-list"><div class="empty">لم تتم إضافة طلاب بعد</div></div><div class="actions"><button class="secondary" id="clearStudents">مسح قائمة الأسماء</button><button class="primary" id="startSession">بدء التقييم</button></div></div>
@@ -93,7 +93,37 @@
 <section id="evaluate" class="view hidden"><div class="panel"><div class="section-title"><div><h2 id="evalTitle">تقييم الطلاب</h2><div class="muted" id="evalMeta"></div></div><button class="secondary no-print" id="backSetup">الإعدادات</button></div><div id="studentEvaluations"></div><div class="actions no-print"><button class="primary" id="showResults">عرض النتائج النهائية</button><button class="secondary" id="saveSession">حفظ الجلسة</button></div></div></section>
 <section id="results" class="view hidden"><div class="panel"><div class="section-title"><div><h2>النتائج النهائية</h2><div class="muted" id="resultMeta"></div></div><span class="pill" id="resultCount"></span></div><div style="overflow-x:auto"><table class="results"><thead><tr><th>م</th><th>اسم الطالب</th><th>الصحيح</th><th>الدرجة</th><th>التقييم</th></tr></thead><tbody id="resultsRows"></tbody></table></div><div class="actions no-print"><button class="primary" id="exportCsv">تصدير Excel (CSV)</button><button class="secondary" id="printResults">طباعة / حفظ PDF</button><button class="secondary" id="editAnswers">العودة للإجابات</button></div></div></section>
 <section id="history" class="view hidden"><div class="panel"><h2>الجلسات المحفوظة</h2><div id="historyList" class="muted">لا توجد جلسات محفوظة.</div></div></section>
-<aside id="prayerReminder" class="prayer-reminder"
+
+<section id="library" class="view hidden">
+  <div class="panel">
+    <h2>📚 مكتبة الصور</h2>
+    <p class="muted">مكتبة مشتركة لحفظ صور المواد والمذكرات.</p>
+
+    <div class="field">
+      <label>اسم المجلد</label>
+      <input id="libraryFolder" placeholder="مثال: فقه أو تفسير">
+    </div>
+
+    <div class="field" style="margin-top:12px">
+      <label>اختيار الصور</label>
+      <input id="libraryFiles" type="file" accept="image/*" multiple>
+    </div>
+
+    <div class="actions">
+      <button class="primary" id="uploadLibrary">رفع الصور</button>
+      <button class="secondary" id="refreshLibrary">تحديث المكتبة</button>
+    </div>
+
+    <div id="libraryStatus" class="muted" style="margin-top:12px"></div>
+  </div>
+
+  <div class="panel">
+    <h2>الصور المحفوظة</h2>
+    <div id="libraryGallery"></div>
+  </div>
+</section>
+  
+  <aside id="prayerReminder" class="prayer-reminder"
        role="status" aria-live="polite" hidden>
 
   <button type="button" id="closePrayerReminder"

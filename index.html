@@ -452,6 +452,182 @@ db.channel("shared-data")
 
 // بدء الاتصال
 loadSharedData();
+  
+// ===== مكتبة الصور المشتركة =====
+
+const LIBRARY_BUCKET = "library-images";
+
+async function renderLibrary() {
+  const gallery = $("libraryGallery");
+  gallery.innerHTML = "جارٍ تحميل الصور...";
+
+  const { data, error } = await db
+    .from("library_items")
+    .select("*")
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    gallery.textContent = "تعذر تحميل الصور: " + error.message;
+    return;
+  }
+
+  if (!data.length) {
+    gallery.innerHTML = '<div class="empty">المكتبة فارغة حاليًا</div>';
+    return;
+  }
+
+  const folders = [...new Set(data.map(item => item.folder || ""))];
+
+  gallery.innerHTML = folders.map(folder => {
+    const items = data.filter(item => (item.folder || "") === folder);
+
+    return `
+      <div style="margin:18px 0">
+        <h3>${esc(folder || "صور عامة")}</h3>
+        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(135px,1fr));gap:12px">
+          ${items.map(item => {
+            const { data: urlData } = db.storage
+              .from(LIBRARY_BUCKET)
+              .getPublicUrl(item.path);
+
+            return `
+              <div class="student-card">
+                <a href="${urlData.publicUrl}" target="_blank" rel="noopener">
+                  <img src="${urlData.publicUrl}"
+                    alt="${esc(item.name)}"
+                    style="width:100%;height:140px;object-fit:cover;border-radius:10px">
+                </a>
+                <div style="font-size:13px;margin:7px 0;overflow-wrap:anywhere">
+                  ${esc(item.name)}
+                </div>
+                <button class="danger small"
+                  data-library-delete="${esc(item.id)}">
+                  حذف
+                </button>
+              </div>
+            `;
+          }).join("")}
+        </div>
+      </div>
+    `;
+  }).join("");
+}
+
+// رفع الصور
+$("uploadLibrary").onclick = async () => {
+  const files = Array.from($("libraryFiles").files || []);
+  const folder = $("libraryFolder").value.trim();
+
+  if (!files.length) {
+    alert("اختر صورة واحدة على الأقل");
+    return;
+  }
+
+  if (files.some(file => !file.type.startsWith("image/"))) {
+    alert("اختر ملفات صور فقط");
+    return;
+  }
+
+  const button = $("uploadLibrary");
+  const status = $("libraryStatus");
+
+  button.disabled = true;
+
+  try {
+    for (let i = 0; i < files.length; i++) {
+      const file = files[i];
+
+      status.textContent =
+        `جارٍ رفع الصورة ${i + 1} من ${files.length}`;
+
+      const safeName = file.name.replace(/[^\w.\u0600-\u06FF-]/g, "_");
+      const path = `${crypto.randomUUID()}-${safeName}`;
+
+      const { error: uploadError } = await db.storage
+        .from(LIBRARY_BUCKET)
+        .upload(path, file, {
+          contentType: file.type,
+          upsert: false
+        });
+
+      if (uploadError) throw uploadError;
+
+      const { error: insertError } = await db
+        .from("library_items")
+        .insert({
+          name: file.name,
+          path,
+          folder
+        });
+
+      if (insertError) {
+        await db.storage.from(LIBRARY_BUCKET).remove([path]);
+        throw insertError;
+      }
+    }
+
+    $("libraryFiles").value = "";
+    status.textContent = "تم رفع الصور بنجاح";
+    await renderLibrary();
+
+  } catch (error) {
+    console.error(error);
+    status.textContent = "حدث خطأ: " + error.message;
+  } finally {
+    button.disabled = false;
+  }
+};
+
+// حذف الصور
+$("libraryGallery").addEventListener("click", async e => {
+  const button = e.target.closest("[data-library-delete]");
+  if (!button) return;
+
+  const id = button.dataset.libraryDelete;
+
+  if (!confirm("هل تريد حذف هذه الصورة من المكتبة عند الجميع؟")) {
+    return;
+  }
+
+  const { data: item, error: readError } = await db
+    .from("library_items")
+    .select("*")
+    .eq("id", id)
+    .single();
+
+  if (readError) {
+    alert("تعذر العثور على الصورة: " + readError.message);
+    return;
+  }
+
+  const { error: storageError } = await db.storage
+    .from(LIBRARY_BUCKET)
+    .remove([item.path]);
+
+  if (storageError) {
+    alert("تعذر حذف ملف الصورة: " + storageError.message);
+    return;
+  }
+
+  const { error: deleteError } = await db
+    .from("library_items")
+    .delete()
+    .eq("id", id);
+
+  if (deleteError) {
+    alert("تعذر حذف سجل الصورة: " + deleteError.message);
+    return;
+  }
+
+  await renderLibrary();
+});
+
+// فتح المكتبة عند اختيار تبويبها
+document.querySelector('[data-tab="library"]')
+  .addEventListener("click", renderLibrary);
+
+$("refreshLibrary").onclick = renderLibrary;
+  
 </script>
   
 </body>
